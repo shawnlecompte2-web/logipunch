@@ -322,7 +322,10 @@ export default function TimeSheet() {
     const companyId = company?.id;
     const [allUsers, allEntries, allProjects] = await Promise.all([
       companyId ? base44.entities.AppUser.filter({ is_active: true, company_id: companyId }) : base44.entities.AppUser.filter({ is_active: true }),
-      base44.entities.PunchEntry.list("-punch_in", 500),
+      base44.entities.PunchEntry.filter({
+        ...(companyId ? { company_id: companyId } : {}),
+        work_date: { $gte: weekStartStr, $lte: weekEndStr }
+      }),
       companyId ? base44.entities.Project.filter({ is_active: true, company_id: companyId }) : base44.entities.Project.filter({ is_active: true }),
     ]);
     setProjects(allProjects);

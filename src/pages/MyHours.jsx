@@ -33,9 +33,11 @@ export default function MyHours() {
 
   const loadEntries = async () => {
     setLoading(true);
-    const all = await base44.entities.PunchEntry.filter({ user_id: user.id });
-    const data = all.filter(e => e.work_date >= weekStartStr && e.work_date <= weekEndStr);
-    setEntries(data);
+    const all = await base44.entities.PunchEntry.filter({
+      user_id: user.id,
+      work_date: { $gte: weekStartStr, $lte: weekEndStr },
+    });
+    setEntries(all);
     setLoading(false);
   };
 
