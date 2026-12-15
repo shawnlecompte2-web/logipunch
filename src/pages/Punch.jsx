@@ -477,11 +477,7 @@ function PunchDashboard({ user, activeEntry, setActiveEntry, onLogout }) {
     const company = getStoredCompany();
     const filter = { is_active: true, ...(company?.id ? { company_id: company.id } : {}) };
     base44.entities.Project.filter(filter).then(all => {
-      const assignedProjectIds = user.assigned_projects || [];
-      const assignedToUser = all.filter(p =>
-        assignedProjectIds.includes(p.id) || (p.assigned_users || []).includes(user.id)
-      );
-      setProjects(assignedToUser.length > 0 ? assignedToUser : all);
+      setProjects(all);
     });
   }, [user?.id]);
 
