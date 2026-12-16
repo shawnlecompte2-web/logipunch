@@ -26,6 +26,7 @@ export default function UserFormDrawer({ open, user, projects, users, companyId,
       is_admin: user?.is_admin || false,
       allowed_pages: user?.allowed_pages || [],
       assigned_projects: user?.assigned_projects || [],
+      approves_users: user?.approves_users || [],
     });
   }, [user, open]);
 
@@ -46,6 +47,13 @@ export default function UserFormDrawer({ open, user, projects, users, companyId,
     assigned_projects: f.assigned_projects?.includes(pid)
       ? f.assigned_projects.filter(id => id !== pid)
       : [...(f.assigned_projects || []), pid],
+  }));
+
+  const toggleApproves = (uid) => setForm(f => ({
+    ...f,
+    approves_users: (f.approves_users || []).includes(uid)
+      ? f.approves_users.filter(id => id !== uid)
+      : [...(f.approves_users || []), uid],
   }));
 
   const handleSave = async () => {
@@ -161,6 +169,28 @@ export default function UserFormDrawer({ open, user, projects, users, companyId,
               </div>
             )}
           </section>
+
+          {/* Approbation */}
+          {!form.is_admin && users.filter(u => u.id !== user?.id && u.is_active !== false).length > 0 && (
+            <section>
+              <p className="text-zinc-500 text-xs uppercase tracking-widest font-semibold mb-1">Approbation</p>
+              <p className="text-zinc-600 text-xs mb-3">Employés dont cette personne peut approuver les heures :</p>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {users.filter(u => u.id !== user?.id && u.is_active !== false).map(w => (
+                  <button key={w.id} onClick={() => toggleApproves(w.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all border ${
+                      (form.approves_users || []).includes(w.id)
+                        ? "bg-green-900/30 border-green-700/50 text-green-400"
+                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-600"
+                    }`}
+                  >
+                    <span>{w.full_name}</span>
+                    <span className="text-xs opacity-50">{w.role}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Projects */}
           {projects.length > 0 && (

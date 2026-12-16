@@ -359,7 +359,8 @@ export default function Approvals() {
         const manualEntries = allEntries.filter(e => [...new Set([...manualIds, ...legacyIds])].includes(e.user_id));
         const seen = new Set(courEntries.map(e => e.id));
         allEntries = [...courEntries, ...manualEntries.filter(e => !seen.has(e.id))];
-      } else if (allIds.length > 0) {
+      } else {
+        // Aucune assignation = aucune heure visible (jamais toutes les heures)
         allEntries = allEntries.filter(e => allIds.includes(e.user_id));
       }
     }
