@@ -68,17 +68,21 @@ function GpsStatus({ status }) {
 
 // ─── PROJECT PICKER ───────────────────────────────────────────────────────────
 function ProjectPicker({ projects, selected, onSelect }) {
+  const sorted = [...projects].sort((a, b) =>
+    (a.project_number || "").localeCompare(b.project_number || "", "fr", { numeric: true }) ||
+    (a.name || "").localeCompare(b.name || "", "fr")
+  );
   return (
-    <div className="flex flex-col gap-2">
-      {projects.map(p => (
+    <div className="flex flex-col gap-1.5">
+      {sorted.map(p => (
         <button key={p.id} onClick={() => onSelect(p.id)}
-          className={`w-full p-4 rounded-2xl border text-left transition-all ${selected === p.id ? "bg-green-900/30 border-green-600 text-white" : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"}`}>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-semibold">{p.name}</p>
-              <p className="text-xs text-zinc-500 mt-0.5">{p.project_number}{p.address ? ` · ${p.address}` : ""}</p>
+          className={`w-full px-3 py-2 rounded-xl border text-left transition-all ${selected === p.id ? "bg-green-900/30 border-green-600 text-white" : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-semibold text-sm leading-tight truncate">{p.name}</p>
+              <p className="text-[11px] text-zinc-500 leading-tight truncate">{p.project_number}{p.address ? ` · ${p.address}` : ""}</p>
             </div>
-            {selected === p.id && <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"><div className="w-2 h-2 bg-white rounded-full" /></div>}
+            {selected === p.id && <div className="shrink-0 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center"><div className="w-1.5 h-1.5 bg-white rounded-full" /></div>}
           </div>
         </button>
       ))}
