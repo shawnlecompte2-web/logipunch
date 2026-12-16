@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 export default function ProjectFormDrawer({ open, project, users, companyId, onClose, onSaved }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setForm({
@@ -30,13 +31,22 @@ export default function ProjectFormDrawer({ open, project, users, companyId, onC
   const handleSave = async () => {
     if (!form.name || !form.project_number) return;
     setSaving(true);
-    if (project) {
-      await base44.entities.Project.update(project.id, form);
-    } else {
-      await base44.entities.Project.create({ ...form, ...(companyId ? { company_id: companyId } : {}) });
+    setError("");
+    const payload = { ...form };
+    payload.latitude = form.latitude === "" || form.latitude === null || form.latitude === undefined ? null : Number(form.latitude);
+    payload.longitude = form.longitude === "" || form.longitude === null || form.longitude === undefined ? null : Number(form.longitude);
+    try {
+      if (project) {
+        await base44.entities.Project.update(project.id, payload);
+      } else {
+        await base44.entities.Project.create({ ...payload, ...(companyId ? { company_id: companyId } : {}) });
+      }
+      setSaving(false);
+      onSaved();
+    } catch (e) {
+      setError(e?.message || "Erreur lors de l'enregistrement.");
+      setSaving(false);
     }
-    setSaving(false);
-    onSaved();
   };
 
   return (
@@ -112,14 +122,19 @@ export default function ProjectFormDrawer({ open, project, users, companyId, onC
         </div>
 
         {/* Footer */}
-        <div className="px-6 pt-4 border-t border-zinc-800 flex gap-3 shrink-0" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
-          <button onClick={onClose} className="flex-1 h-11 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">
-            Annuler
-          </button>
-          <button onClick={handleSave} disabled={saving || !form.name || !form.project_number}
-            className="flex-1 h-11 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-bold transition-all disabled:opacity-40">
-            {saving ? "..." : "Sauvegarder"}
-          </button>
+        <div className="px-6 pt-4 border-t border-zinc-800 shrink-0" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+          {error && (
+            <div className="mb-3 px-3 py-2 bg-red-900/30 border border-red-700/50 rounded-lg text-red-400 text-xs">{error}</div>
+          )}
+          <div className="flex gap-3">
+            <button onClick={onClose} className="flex-1 h-11 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">
+              Annuler
+            </button>
+            <button onClick={handleSave} disabled={saving || !form.name || !form.project_number}
+              className="flex-1 h-11 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-bold transition-all disabled:opacity-40">
+              {saving ? "..." : "Sauvegarder"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
