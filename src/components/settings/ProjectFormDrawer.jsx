@@ -40,7 +40,7 @@ export default function ProjectFormDrawer({ open, project, users, companyId, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-[60] flex justify-end">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="relative w-full max-w-md bg-zinc-950 border-l border-zinc-800 h-full flex flex-col shadow-2xl">
         {/* Header */}
@@ -112,7 +112,7 @@ export default function ProjectFormDrawer({ open, project, users, companyId, onC
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-zinc-800 flex gap-3">
+        <div className="px-6 pt-4 border-t border-zinc-800 flex gap-3 shrink-0" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
           <button onClick={onClose} className="flex-1 h-11 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">
             Annuler
           </button>
