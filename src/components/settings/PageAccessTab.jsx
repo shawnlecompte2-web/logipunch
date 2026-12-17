@@ -13,7 +13,14 @@ const EXTRA_PAGES = [
 
 export default function PageAccessTab({ users, onRefresh }) {
   const activeUsers = users.filter(u => u.is_active !== false && !u.is_admin);
+  const admins = users.filter(u => u.is_active !== false && u.is_admin);
   const [saving, setSaving] = useState(null); // userId being saved
+
+  const removeAdmin = async (user) => {
+    if (!window.confirm(`Retirer le statut administrateur de ${user.full_name} ? Ses accès seront ensuite configurables ici.`)) return;
+    await base44.entities.AppUser.update(user.id, { is_admin: false });
+    onRefresh();
+  };
 
   const togglePage = async (user, pageKey) => {
     const current = Array.isArray(user.allowed_pages) ? user.allowed_pages : [];
@@ -107,6 +114,28 @@ export default function PageAccessTab({ users, onRefresh }) {
           <p className="text-zinc-600 text-sm text-center py-10">Aucun utilisateur non-admin.</p>
         )}
       </div>
+
+      {admins.length > 0 && (
+        <div className="mt-6 bg-zinc-900/60 border border-zinc-800 rounded-xl p-4">
+          <p className="text-zinc-400 text-xs uppercase tracking-widest font-semibold mb-1">Administrateurs — accès complet</p>
+          <p className="text-zinc-600 text-xs mb-3">
+            Ces employés ont accès à toutes les pages, ils n'apparaissent donc pas dans la liste ci-dessus.
+          </p>
+          <div className="space-y-1.5">
+            {admins.map(a => (
+              <div key={a.id} className="flex items-center justify-between px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-lg">
+                <div className="min-w-0">
+                  <span className="text-white text-sm">{a.full_name}</span>
+                  <span className="text-zinc-600 text-xs ml-2">{a.role}</span>
+                </div>
+                <button onClick={() => removeAdmin(a)} className="text-xs text-red-400 hover:text-red-300 shrink-0">
+                  Retirer admin
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
